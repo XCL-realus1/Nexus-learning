@@ -1228,7 +1228,14 @@ async function sendDial(){
   try{
    const res=await fetch(WORKER_URL+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({model:MODEL,max_tokens:180,messages:[{role:'system',content:MARCUS_SYS()},...ST.dialHistory]})});
+        if(!res.ok){
+      const errText=await res.text();
+      throw new Error(`Worker responded ${res.status}: ${errText}`);
+    }
     const data=await res.json();
+    if(!data.choices||!data.choices[0]){
+      throw new Error('Unexpected AI response: '+JSON.stringify(data));
+    }
     const reply=data.choices[0].message.content;
     ST.dialHistory.push({role:'assistant',content:reply});
     document.getElementById('dial-typing').classList.remove('show');
