@@ -1283,6 +1283,7 @@ async function sendDial(){
     }
   }catch(err){
     document.getElementById('dial-typing').classList.remove('show');
+    if(ST.failLevel!==3){ ST.dialTurns=Math.max(0,ST.dialTurns-1); ST.dialHistory.pop(); updateDialLimit(); }
    addDMsg('char',`[Connection error: ${err.message||String(err)}]`);
     console.error(err);
   }
