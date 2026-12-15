@@ -1523,6 +1523,20 @@ function restartAll(){
 
 // ESC
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeVid();});
+// LMS MODE: skip onboarding when launched from XCL
+(function(){
+  const p = new URLSearchParams(window.location.search);
+  if(!p.get('lms_origin')) return;
+  const clean = s => (s||'').replace(/[^\p{L}\p{M}\s'.-]/gu,'').trim().slice(0,60);
+  const name  = clean(p.get('learner_name'));
+  const trait = p.get('primary_trait');
+  if(!name || !['Driver','Analyst','Amiable','Expressive'].includes(trait)) return;
+  ST.name = name;
+  ST.email = (p.get('learner_email')||'').trim();
+  ST.profile = trait;
+  document.querySelectorAll('[onclick="restartAll()"]').forEach(b=>b.style.display='none');
+  confirmProfile();
+})();
 </script>
 </body>
 </html>
